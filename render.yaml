@@ -2,7 +2,6 @@ services:
   - type: web
     name: fengbao-belarus
     runtime: python
-    runtime: python
   envVars:
     - key: PYTHON_VERSION
       value: "3.12.11"
