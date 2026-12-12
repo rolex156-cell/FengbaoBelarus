@@ -4,7 +4,64 @@ let products=[],category='Все товары',cart={};const $=id=>document.getE
 const orderCats=['Наборы инструментов','Шуруповёрты и винтовёрты','Гайковёрты','УШМ (болгарки)','Пилы','Садовая техника','Краскопульты и пистолеты','Оснастка и аксессуары','Аккумуляторы и зарядные устройства','Прочее'];
 fetch('/api/products').then(r=>r.json()).then(d=>{products=d;renderChips();renderProducts();});
 function renderChips(){let cats=['Все товары',...orderCats.filter(c=>products.some(p=>p.category===c))];$('categoryChips').innerHTML=cats.map(c=>`<button class="chip ${c===category?'active':''}" data-cat="${c}">${c}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderChips();renderProducts()})}
-function renderProducts(){let q=$('searchInput').value.trim().toLowerCase();let list=products.filter(p=>(category==='Все товары'||p.category===category)&&(!q||`${p.name} ${p.sku} ${p.specs}`.toLowerCase().includes(q)));$('productCount').textContent=list.length+' позиций';$('products').innerHTML=list.map(p=>`<article class="card"><div class="product-art">⚒</div><div class="card-content"><div class="category">${p.category}</div><h3>${p.name}</h3><div class="sku">${p.sku||''}</div><div class="price-row"><div class="price">${money(p.price)}</div><button class="add" data-add="${p.id}">+</button></div></div></article>`).join('')||'<p class="note">Ничего не найдено.</p>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));}
+function renderProducts(){
+let q=$('searchInput').value.trim().toLowerCase();
+let list=products.filter(p=>
+(category==='Все товары'||p.category===category)&&
+(!q||${p.name} ${p.sku} ${p.specs}.toLowerCase().includes(q))
+);
+$('productCount').textContent=list.length+' позиций';
+$('products').innerHTML=list.map(p=>`
+<article class="card" data-product="${p.id}">
+<div class="product-art">⚒</div>
+<div class="card-content">
+<div class="category">${p.category}</div>
+<h3>${p.name}</h3>
+<div class="sku">${p.sku||''}</div>
+<div class="price-row">
+<div class="price">${money(p.price)}</div>
+<button class="add" data-add="${p.id}">+</button>
+</div>
+</div>
+</article>
+`).join('')||'<p class="note">Ничего не найдено.</p>';document.querySelectorAll('[data-product]').forEach(card=>{
+card.onclick=()=>showProduct(+card.dataset.product);
+});
+
+document.querySelectorAll('[data-add]').forEach(b=>{
+b.onclick=e=>{
+e.stopPropagation();
+add(+b.dataset.add);
+};
+});
+}
+function showProduct(id){
+let p=products.find(x=>x.id===id);
+if(!p)return;
+
+$('modalTitle').textContent=p.name;
+
+$('modalBody').innerHTML=`
+<div class="product-detail">
+<div class="product-art">⚒</div>
+<div class="category">${p.category}</div>
+<h3>${p.name}</h3>
+<p><b>Артикул:</b> ${p.sku||'—'}</p>
+<p><b>Комплектация:</b> ${p.set||'—'}</p>
+<p><b>Характеристики:</b> ${p.specs||'—'}</p>
+${p.description?`<p>${p.description}</p>`:''}
+<div class="price">${money(p.price)}</div>
+<button class="form" id="detailAdd">Добавить в корзину</button>
+</div>
+`;
+
+$('modal').classList.remove('hidden');
+
+$('detailAdd').onclick=()=>{
+add(id);
+$('modal').classList.add('hidden');
+};
+}
 function add(id){cart[id]=(cart[id]||0)+1;updateCart();toast('Добавлено в корзину')};function updateCart(){let qty=Object.values(cart).reduce((a,b)=>a+b,0),total=products.filter(p=>cart[p.id]).reduce((a,p)=>a+p.price*cart[p.id],0);$('cartQty').textContent=qty;$('cartTotal').textContent=money(total);$('cartBar').classList.toggle('hidden',!qty)}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1600)}
 $('cartBar').onclick=showCart;$('closeModal').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
