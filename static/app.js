@@ -8,7 +8,7 @@ function renderProducts(){
 let q=$('searchInput').value.trim().toLowerCase();
 let list=products.filter(p=>
 (category==='Все товары'||p.category===category)&&
-(!q||${p.name} ${p.sku} ${p.specs}.toLowerCase().includes(q))
+(!q || ${p.name || ''} ${p.skuname || ''} ${p.sku |''}.toLowerCase().includes(q))
 );
 $('productCount').textContent=list.length+' позиций';
 $('products').innerHTML=list.map(p=>`
