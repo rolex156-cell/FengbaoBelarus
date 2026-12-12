@@ -15,6 +15,40 @@ PRODUCTS=json.loads((BASE/'data/products.json').read_text(encoding='utf-8'))
 BY_ID={p['id']:p for p in PRODUCTS}
 app=FastAPI(title='Fengbao Belarus Web App')
 app.mount('/static',StaticFiles(directory=BASE/'static'),name='static')
+@app.get('/debug/group')
+async def debug_group():
+if not BOT_TOKEN:
+return {'error': 'BOT_TOKEN is missing'}
+
+async with httpx.AsyncClient(timeout=20) as client:
+    info = await client.get(
+        f'https://api.telegram.org/bot{BOT_TOKEN}/getWebhookInfo'
+    )
+    webhook = info.json()
+
+    if webhook.get('result', {}).get('url'):
+        return {'error': 'У бота установлен webhook. Нужна отдельная настройка.'}
+
+    response = await client.get(
+        f'https://api.telegram.org/bot{BOT_TOKEN}/getUpdates'
+    )
+    data = response.json()
+
+if not data.get('ok'):
+    return {'error': data}
+
+chats = []
+for update in data.get('result', []):
+    message = update.get('message') or update.get('channel_post') or {}
+    chat = message.get('chat', {})
+    if chat.get('type') in ('group', 'supergroup'):
+        chats.append({
+            'chat_id': chat.get('id'),
+            'title': chat.get('title'),
+            'type': chat.get('type')
+        })
+
+return {'groups': chats, 'message': 'Если список пуст, отправьте новое сообщение в группу и обновите страницу.'}
 @app.get('/')
 def home(): return FileResponse(BASE/'static/index.html')
 @app.get('/api/products')
