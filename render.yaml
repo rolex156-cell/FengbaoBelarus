@@ -1,14 +1,13 @@
 services:
-  - type: web
-    name: fengbao-belarus
-    runtime: python
-  envVars:
-    - key: PYTHON_VERSION
-      value: "3.12.11"
-   buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
-    envVars:
-      - key: BOT_TOKEN
-        sync: false
-      - key: ADMIN_CHAT_ID
-        sync: false
+- type: web
+name: fengbao-belarus
+runtime: python
+buildCommand: pip install -r requirements.txt
+startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+envVars:
+- key: PYTHON_VERSION
+value: "3.12.11"
+- key: BOT_TOKEN
+sync: false
+- key: ADMIN_CHAT_ID
+sync: false
