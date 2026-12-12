@@ -2,6 +2,11 @@ services:
   - type: web
     name: fengbao-belarus
     runtime: python
+    runtime: python
+  envVars:
+    - key: PYTHON_VERSION
+      value: "3.12.11"
+  buildCommand: pip install -r requirements.txt
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     envVars:
