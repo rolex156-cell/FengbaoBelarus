@@ -6,24 +6,17 @@ fetch('/api/products').then(r=>r.json()).then(d=>{products=d;renderChips();rende
 function renderChips(){let cats=['Все товары',...orderCats.filter(c=>products.some(p=>p.category===c))];$('categoryChips').innerHTML=cats.map(c=>`<button class="chip ${c===category?'active':''}" data-cat="${c}">${c}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderChips();renderProducts()})}
 function renderProducts(){
 let q=$('searchInput').value.trim().toLowerCase();
+
 let list=products.filter(p=>
 (category==='Все товары'||p.category===category)&&
-(!q || ${p.name || ''} ${p.sku || ''} ${p.specs || ''}.toLowerCase().includes(q))
+(!q || ${p.name || ''} ${p.sku  ''} ${p.specs  ''}.toLowerCase().includes(q))
+);
+
 $('productCount').textContent=list.length+' позиций';
-$('products').innerHTML=list.map(p=>`
-<article class="card" data-product="${p.id}">
-<div class="product-art">⚒</div>
-<div class="card-content">
-<div class="category">${p.category}</div>
-<h3>${p.name}</h3>
-<div class="sku">${p.sku||''}</div>
-<div class="price-row">
-<div class="price">${money(p.price)}</div>
-<button class="add" data-add="${p.id}">+</button>
-</div>
-</div>
-</article>
-`).join('')||'<p class="note">Ничего не найдено.</p>';document.querySelectorAll('[data-product]').forEach(card=>{
+
+$('products').innerHTML=list.map(p=>`<article class="card" data-product="${p.id}"> <div class="product-art">⚒</div> <div class="card-content"> <div class="category">${p.category}</div> <h3>${p.name}</h3> <div class="sku">${p.sku||''}</div> <div class="price-row"> <div class="price">${money(p.price)}</div> <button class="add" data-add="${p.id}">+</button> </div> </div> </article>`).join('')||'<p class="note">Ничего не найдено.</p>';
+
+document.querySelectorAll('[data-product]').forEach(card=>{
 card.onclick=()=>showProduct(+card.dataset.product);
 });
 
