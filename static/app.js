@@ -541,10 +541,19 @@ function selectTab(button) {
       $('infoPanel').innerHTML = `
         <b>Связаться с нами</b>
         <p>
-          Оставьте заказ через корзину —
-          менеджер свяжется с вами.
+          Телефон: <a href="tel:+375295657262">+375 29 565-72-62</a>
         </p>
-        <p>Контактные данные магазина будут добавлены перед запуском.</p>
+        <p>Ежедневно с 9:00 до 23:00</p>
+        <p>Напишите нам удобным способом:</p>
+        <p>
+          <a class="form" href="https://wa.me/375295657262" target="_blank" rel="noopener">WhatsApp</a>
+        </p>
+        <p>
+          <a class="form" href="viber://chat?number=%2B375295657262">Viber</a>
+        </p>
+        <p>
+          <a class="form" href="https://t.me/+375295657262" target="_blank" rel="noopener">Telegram</a>
+        </p>
       `;
     }
 }
