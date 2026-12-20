@@ -49,6 +49,54 @@ function toast(message) {
     }, 2500);
 }
 
+// Фотографии товаров: соответствие артикула имени файла из static/images
+const productImages = {
+  "FB-21-13-4(108)": "FB-21-13-4(108).jpg",
+  "FB-1321C-4(109N)": "FB-1321C-4(109N).jpg",
+  "FBH-20-13C": "FBH-20-13C.jpg",
+  "FB-280-4(201)": "FB-280-4(201).jpg",
+  "FB-198-2(214)": "FB-198-2(214).jpg",
+  "FB-1280-6(205N)": "FB-1280-6(205N).jpg",
+  "FB-1588-6(213)": "FB-1588-6(213).jpg",
+  "FB-1588-8(213)": "FB-1588-8(213).jpg",
+  "FB-1580-40-4(208)": "FB-1580-40-4(208).jpg",
+  "FB-2280-8(210)": "FB-2280-8(210).jpg",
+  "FB-406-2(271)": "FB-406-2(271).jpg",
+  "FB-5230B-6(403)": "FB-5230B-6(403).jpg",
+  "FB-8355B-6(502)": "FB-8355B-6(502).jpg",
+  "FB-150-6(511)": "FB-150-6(511).jpg",
+  "FB-02-18-4(523)": "FB-02-18-4(523).jpg",
+  "FB-8155-4(541)": "FB-8155-4(541).jpg",
+  "FB-02-177-0(081)": "FB-02-177-0(081).jpg",
+  "FB-805(044)": "FB-805(044).jpg",
+  "FB-7x1B(742)": "FB-7x1B(742).jpg",
+  "FB-7x1C(743)": "FB-7x1C(743).jpg",
+  "FB-6x1(732)": "FB-6x1(732).jpg",
+  "FB-4x1(706)": "FB-4x1(706).jpg",
+  "FB-3x1-003(713)": "FB-3x1-003(713).jpg",
+  "FB-3x1(719)": "FB-3x1(719).jpg",
+  "FB-2x1-005(725)": "FB-2x1-005(725).jpg",
+  "FB-2x1-004(724)": "FB-2x1-004(724).jpg",
+  "FBH-166(950)": "FBH-166(950).jpg",
+  "FB-BS": "FB-BS.jpg",
+  "FB-ISS": "FB-ISS.jpg",
+  "FB-B2": "FB-B2.jpg"
+};
+
+function productImage(p, detail = false) {
+  const filename = productImages[p.sku];
+  if (!filename) {
+    return '<div class="product-art">⚒</div>';
+  }
+
+  const imageUrl = '/static/images/' + encodeURIComponent(filename);
+  const imageStyle = detail
+    ? 'width:100%;max-height:360px;object-fit:contain;display:block;background:#fff;border-radius:12px;margin-bottom:16px;'
+    : 'width:100%;height:180px;object-fit:contain;display:block;background:#fff;border-radius:12px;';
+
+  return `<img class="product-photo" src="${imageUrl}" alt="${escapeHTML(p.name)}" loading="lazy" style="${imageStyle}">`;
+}
+
 // Загрузка каталога
 
 async function loadProducts() {
@@ -131,7 +179,7 @@ function renderProducts() {
 
     $('products').innerHTML = list.map(p => `
      <article class="card" data-product="${p.id}">
-       <div class="product-art">⚒</div>
+       ${productImage(p)}
 
       <div class="card-content">
        <div class="category">${escapeHTML(p.category)}</div>
@@ -165,7 +213,7 @@ function showProduct(id) {
     $('modalBody').innerHTML = `
      <div class="product-detail">
 
-       <div class="product-art">⚒</div>
+       ${productImage(p, true)}
 
        <div class="category">
         ${escapeHTML(p.category)}
